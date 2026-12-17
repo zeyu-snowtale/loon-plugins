@@ -1,0 +1,45 @@
+#!name = PU口袋校园去广告
+#!desc = 拦截 PU口袋校园 聚合广告（上海领业/泛为FancyAPI/穿山甲/RTB/视频插屏及诱导跳转）
+#!author = Gemini
+#!tag = 去广告
+#!system = iOS
+#!system_version = 15
+#!loon_version = 3.2.1(745)
+#!date = 2026-12-17
+
+[Rule]
+# 上海领业聚合广告 SDK（总控调度：/app/map、/ad/map、/rep/*）
+DOMAIN-SUFFIX, shanghailingye.cn, REJECT
+
+# 泛为 FancyAPI / FancyDSP（插屏 H5、假关闭按钮、诱导跳支付宝的源头）
+DOMAIN-SUFFIX, fancyapi.com, REJECT
+DOMAIN-SUFFIX, fancydsp.com, REJECT
+DOMAIN, fancydsp.oss-cn-beijing.aliyuncs.com, REJECT
+
+# 抓包命中的第三方广告竞价与视频/图片素材 SDK
+DOMAIN-SUFFIX, magicacid.cn, REJECT
+DOMAIN-SUFFIX, feedsads.cn, REJECT
+DOMAIN-SUFFIX, 1rtb.com, REJECT
+DOMAIN-SUFFIX, 66mobi.com, REJECT
+DOMAIN-SUFFIX, hzzfcm.com, REJECT
+
+# 穿山甲（Pangle / Pangolin）广告 SDK
+DOMAIN-SUFFIX, pangolin-sdk-toutiao.com, REJECT
+DOMAIN-SUFFIX, pglstatp-toutiao.com, REJECT
+DOMAIN, toblog.ctobsnssdk.com, REJECT
+
+# 腾讯广告设备追踪
+DOMAIN, tdid.m.qq.com, REJECT
+
+[Rewrite]
+# 穿山甲在抖音域名下的 Pangle 配置接口（仅拦路径，不影响正常刷抖音）
+^https?:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/pangle\/ reject-dict
+
+# 百度开屏广告素材路径（仅拦 /kp/ 开屏路径，不影响百度正常图片）
+^https?:\/\/feed-image\.baidu\.com\/kp\/ reject-img
+
+# PU口袋校园自有接口广告位（兜底拦截）
+^https?:\/\/(?:www\.)?pocketuni\.net\/\?app=api&mod=Message&act=ad reject-dict
+
+[MITM]
+hostname = webcast-open.douyin.com, feed-image.baidu.com, pocketuni.net, www.pocketuni.net
